@@ -1,0 +1,19 @@
+{
+  "name": "ultra-bot-v6",
+  "version": "6.1.0",
+  "description": "Ultra Mineflayer Bot — AFK, PvP, Mining, Dashboard, Public URL",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node bot.js",
+    "dev": "node --watch bot.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.14.1",
+    "express": "^4.18.2",
+    "localtunnel": "^2.0.2",
+    "mineflayer": "^4.23.0",
+    "mineflayer-pathfinder": "^2.4.5",
+    "socket.io": "^4.7.4",
+    "vec3": "^0.1.10"
+  }
+}

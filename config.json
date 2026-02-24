@@ -1,0 +1,118 @@
+{
+  "bot": {
+    "host": "straindez.net",
+    "port": 25565,
+    "username": "yangfanfan",
+    "version": false,
+    "auth": "offline",
+    "reconnect": true,
+    "reconnectDelay": 5000,
+    "maxReconnects": 20
+  },
+  "dashboard": {
+    "port": 3001,
+    "password": "bunyod20090406"
+  },
+  "discord": {
+    "token": "",
+    "channelId": "",
+    "prefix": "!",
+    "enabled": false
+  },
+  "pvp": {
+    "attackRange": 3.5,
+    "critRange": 2.5,
+    "attackCooldown": 580,
+    "wtapDelay": 55,
+    "strafeInterval": 750,
+    "fleeHp": 5,
+    "eatHp": 14,
+    "bowKiteMin": 8,
+    "bowKiteMax": 15,
+    "shieldBlock": true,
+    "autoTotem": true,
+    "autoArmor": true,
+    "killAura": false,
+    "killAuraRange": 6
+  },
+  "mining": {
+    "targetBlocks": [
+      "diamond_ore",
+      "deepslate_diamond_ore",
+      "iron_ore",
+      "deepslate_iron_ore",
+      "gold_ore",
+      "deepslate_gold_ore",
+      "emerald_ore",
+      "coal_ore",
+      "lapis_ore",
+      "ancient_debris"
+    ],
+    "maxDistance": 32,
+    "branchY": -57,
+    "chestDump": true
+  },
+  "farming": {
+    "crops": [
+      "wheat",
+      "carrots",
+      "potatoes",
+      "beetroots"
+    ],
+    "autoReplant": true,
+    "scanRadius": 24
+  },
+  "inventory": {
+    "trashItems": [
+      "cobblestone",
+      "dirt",
+      "gravel",
+      "sand",
+      "netherrack",
+      "diorite",
+      "andesite",
+      "granite",
+      "tuff",
+      "deepslate"
+    ],
+    "trashThreshold": 32,
+    "keepItems": [
+      "totem_of_undying",
+      "golden_apple",
+      "enchanted_golden_apple"
+    ],
+    "autoSort": true,
+    "dumpChestRadius": 16
+  },
+  "guard": {
+    "enabled": false,
+    "guardRadius": 20,
+    "alertOwner": true
+  },
+  "afk": {
+    "enabled": true,
+    "returnRadius": 5,
+    "returnInterval": 3000,
+    "lookInterval": 8000,
+    "lookRandom": true,
+    "announceAfk": true,
+    "afkMessage": "AFK...",
+    "returnMessage": "Qaytdim!"
+  },
+  "antiAfk": {
+    "enabled": true,
+    "interval": 240000,
+    "jumpChance": 0.4,
+    "chatChance": 0.1
+  },
+  "npc": {
+    "enabled": true,
+    "replyDelay": [
+      800,
+      2500
+    ]
+  },
+  "owners": [
+    "FingoxenPro"
+  ]
+}

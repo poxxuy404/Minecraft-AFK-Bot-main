@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultra Bot — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & ROOT ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:     #080c10;
+  --s1:     #0d1117;
+  --s2:     #161b22;
+  --s3:     #1c2128;
+  --bd:     #21262d;
+  --tx:     #e6edf3;
+  --mu:     #7d8590;
+  --ac:     #00ff88;
+  --acl:    #00cc6a;
+  --red:    #ff4757;
+  --blue:   #4facfe;
+  --yellow: #ffd32a;
+  --purple: #a855f7;
+  --mono:   'JetBrains Mono', monospace;
+  --sans:   'Syne', sans-serif;
+}
+
+html, body { height: 100%; background: var(--bg); color: var(--tx); font-family: var(--sans); overflow-x: hidden; }
+
+/* ── SCANLINE EFFECT ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,136,.015) 2px, rgba(0,255,136,.015) 4px);
+}
+
+/* ── SETUP SCREEN ── */
+#setup {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100vh; padding: 20px;
+}
+.setup-box {
+  width: 100%; max-width: 460px;
+  background: var(--s1);
+  border: 1px solid var(--bd);
+  border-radius: 16px;
+  padding: 40px;
+  position: relative;
+  overflow: hidden;
+}
+.setup-box::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--ac), var(--blue), var(--purple));
+}
+.logo {
+  font-size: 28px; font-weight: 800; letter-spacing: -0.5px;
+  color: var(--ac); margin-bottom: 4px;
+  text-shadow: 0 0 30px rgba(0,255,136,.5);
+}
+.logo span { color: var(--mu); font-weight: 400; font-size: 14px; }
+.setup-title { font-size: 13px; color: var(--mu); margin-bottom: 32px; font-family: var(--mono); }
+
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--mu); margin-bottom: 6px; font-family: var(--mono); }
+.field input {
+  width: 100%;
+  background: var(--s2); border: 1px solid var(--bd);
+  color: var(--tx); padding: 10px 14px;
+  border-radius: 8px; font-size: 14px; font-family: var(--mono);
+  outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.field input:focus { border-color: var(--ac); box-shadow: 0 0 0 3px rgba(0,255,136,.12); }
+.field input::placeholder { color: var(--mu); }
+
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.connect-btn {
+  width: 100%; padding: 13px;
+  background: var(--ac); color: #000;
+  border: none; border-radius: 8px;
+  font-size: 14px; font-weight: 700; font-family: var(--sans);
+  cursor: pointer; transition: all .2s;
+  margin-top: 8px; letter-spacing: .03em;
+  text-transform: uppercase;
+}
+.connect-btn:hover { background: var(--acl); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,255,136,.3); }
+.connect-btn:active { transform: translateY(0); }
+.connect-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.err { color: var(--red); font-size: 12px; font-family: var(--mono); margin-top: 10px; min-height: 16px; }
+
+/* ── DASHBOARD ── */
+#dash { display: none; min-height: 100vh; flex-direction: column; }
+
+/* NAV */
+.nav {
+  background: var(--s1); border-bottom: 1px solid var(--bd);
+  padding: 0 24px; height: 56px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+}
+.nav-logo { font-size: 16px; font-weight: 800; color: var(--ac); letter-spacing: -.3px; }
+.nav-info { display: flex; align-items: center; gap: 16px; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); transition: .3s; }
+.status-dot.on { background: var(--ac); box-shadow: 0 0 8px var(--ac); }
+.status-txt { font-size: 12px; font-family: var(--mono); color: var(--mu); }
+.nav-disc-btn {
+  background: transparent; border: 1px solid var(--bd);
+  color: var(--mu); padding: 6px 12px; border-radius: 6px;
+  font-size: 11px; font-family: var(--mono); cursor: pointer; transition: .2s;
+}
+.nav-disc-btn:hover { border-color: var(--red); color: var(--red); }
+
+/* MAIN GRID */
+.main { padding: 20px 24px; max-width: 1400px; margin: 0 auto; flex: 1; }
+
+/* STAT CARDS */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+@media(max-width: 900px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
+@media(max-width: 500px) { .stats-row { grid-template-columns: 1fr 1fr; } }
+
+.scard {
+  background: var(--s1); border: 1px solid var(--bd);
+  border-radius: 12px; padding: 16px;
+  position: relative; overflow: hidden;
+}
+.scard::after {
+  content: attr(data-icon);
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  font-size: 28px; opacity: .08;
+}
+.sc-label { font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--mu); font-family: var(--mono); margin-bottom: 8px; }
+.sc-val { font-size: 28px; font-weight: 700; color: #fff; line-height: 1; }
+.sc-bar { height: 3px; background: var(--s3); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+.sc-fill { height: 100%; border-radius: 2px; transition: width .5s ease; }
+.fill-hp { background: linear-gradient(90deg, var(--red), #ff8787); }
+.fill-food { background: linear-gradient(90deg, var(--yellow), #ffec99); }
+.fill-xp { background: linear-gradient(90deg, var(--ac), #69db7c); }
+
+/* MODE BADGE */
+.mode-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px; border-radius: 20px;
+  font-size: 11px; font-weight: 700; font-family: var(--mono);
+  text-transform: uppercase; letter-spacing: .08em;
+  margin-top: 8px;
+}
+.mode-idle   { background: rgba(125,133,144,.15); color: var(--mu); border: 1px solid var(--bd); }
+.mode-afk    { background: rgba(125,133,144,.1);  color: #94a3b8;  border: 1px solid #334155; animation: blink 2s infinite; }
+.mode-pvp    { background: rgba(255,71,87,.1);    color: var(--red);    border: 1px solid rgba(255,71,87,.3); }
+.mode-mine   { background: rgba(255,211,42,.1);   color: var(--yellow); border: 1px solid rgba(255,211,42,.3); }
+.mode-follow { background: rgba(79,172,254,.1);   color: var(--blue);   border: 1px solid rgba(79,172,254,.3); }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+/* TWO COL */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+@media(max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+
+/* THREE COL */
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+@media(max-width: 900px) { .three-col { grid-template-columns: 1fr 1fr; } }
+@media(max-width: 600px) { .three-col { grid-template-columns: 1fr; } }
+
+/* PANEL */
+.panel {
+  background: var(--s1); border: 1px solid var(--bd);
+  border-radius: 12px; padding: 16px;
+}
+.panel-title {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--mu); font-family: var(--mono); margin-bottom: 14px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+/* POSITION */
+.pos-display { font-family: var(--mono); font-size: 18px; color: var(--blue); font-weight: 600; }
+.pos-dim { font-size: 11px; color: var(--mu); font-family: var(--mono); margin-top: 4px; }
+
+/* CONTROLS */
+.ctrl-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.ctrl-btn {
+  background: var(--s2); border: 1px solid var(--bd);
+  color: var(--tx); padding: 8px 14px;
+  border-radius: 8px; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all .15s; font-family: var(--mono);
+  letter-spacing: .02em;
+}
+.ctrl-btn:hover { border-color: var(--ac); color: var(--ac); background: rgba(0,255,136,.06); }
+.ctrl-btn.red:hover { border-color: var(--red); color: var(--red); background: rgba(255,71,87,.06); }
+.ctrl-btn.yellow:hover { border-color: var(--yellow); color: var(--yellow); background: rgba(255,211,42,.06); }
+.ctrl-btn.blue:hover { border-color: var(--blue); color: var(--blue); background: rgba(79,172,254,.06); }
+.ctrl-btn:active { transform: scale(.97); }
+
+/* CHAT INPUT */
+.chat-area { height: 160px; overflow-y: auto; background: var(--bg); border-radius: 8px; padding: 10px; font-family: var(--mono); font-size: 12px; margin-bottom: 10px; border: 1px solid var(--bd); }
+.chat-area::-webkit-scrollbar { width: 4px; }
+.chat-area::-webkit-scrollbar-thumb { background: var(--bd); border-radius: 2px; }
+.chat-msg { padding: 2px 0; line-height: 1.6; }
+.chat-ts { color: var(--mu); }
+.chat-bot { color: var(--ac); font-weight: 600; }
+.chat-user { color: var(--blue); font-weight: 600; }
+.chat-input-row { display: flex; gap: 8px; }
+.chat-input {
+  flex: 1; background: var(--s2); border: 1px solid var(--bd);
+  color: var(--tx); padding: 9px 12px; border-radius: 8px;
+  font-size: 13px; font-family: var(--mono); outline: none;
+  transition: border-color .2s;
+}
+.chat-input:focus { border-color: var(--ac); }
+.send-btn {
+  background: var(--ac); color: #000; border: none;
+  padding: 9px 18px; border-radius: 8px; font-size: 13px;
+  font-weight: 700; cursor: pointer; font-family: var(--sans);
+  transition: .15s;
+}
+.send-btn:hover { background: var(--acl); }
+
+/* PVP INPUT */
+.pvp-row { display: flex; gap: 8px; margin-top: 10px; }
+.pvp-input {
+  flex: 1; background: var(--s2); border: 1px solid var(--bd);
+  color: var(--tx); padding: 8px 12px; border-radius: 8px;
+  font-size: 13px; font-family: var(--mono); outline: none; transition: .2s;
+}
+.pvp-input:focus { border-color: var(--red); }
+.pvp-btn {
+  background: var(--red); color: #fff; border: none;
+  padding: 8px 16px; border-radius: 8px; font-size: 12px;
+  font-weight: 700; cursor: pointer; font-family: var(--sans);
+  transition: .15s;
+}
+.pvp-btn:hover { background: #e03545; }
+
+/* LOG */
+.log-area { height: 220px; overflow-y: auto; font-family: var(--mono); font-size: 11px; }
+.log-area::-webkit-scrollbar { width: 4px; }
+.log-area::-webkit-scrollbar-thumb { background: var(--bd); border-radius: 2px; }
+.log-entry { padding: 3px 0; border-bottom: 1px solid rgba(33,38,45,.6); display: flex; gap: 10px; }
+.log-ts { color: var(--mu); min-width: 70px; }
+.log-lv { min-width: 56px; font-weight: 700; }
+.log-msg { color: var(--tx); opacity: .8; flex: 1; word-break: break-all; }
+.lv-INFO    { color: var(--blue); }
+.lv-WARN    { color: var(--yellow); }
+.lv-ERROR   { color: var(--red); }
+.lv-SUCCESS { color: var(--ac); }
+.lv-PVP     { color: var(--purple); }
+.lv-MINE    { color: var(--yellow); }
+.lv-AFK     { color: #94a3b8; }
+
+/* PLAYERS */
+.player-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.player-tag {
+  background: var(--s2); border: 1px solid var(--bd);
+  border-radius: 20px; padding: 4px 10px;
+  font-size: 12px; font-family: var(--mono);
+  display: flex; align-items: center; gap: 6px;
+}
+.player-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ac); }
+
+/* INVENTORY */
+.inv-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+.inv-item {
+  background: var(--s2); border: 1px solid var(--bd);
+  border-radius: 6px; padding: 5px 8px; min-width: 80px;
+  display: flex; flex-direction: column; align-items: center;
+}
+.inv-name { font-size: 9px; color: var(--mu); font-family: var(--mono); text-align: center; word-break: break-all; }
+.inv-count { font-size: 14px; font-weight: 700; color: #fff; }
+
+/* PVP STATS */
+.pvp-stats { display: flex; gap: 20px; }
+.pvp-stat { text-align: center; }
+.pvp-stat-val { font-size: 22px; font-weight: 700; }
+.pvp-stat-lbl { font-size: 10px; color: var(--mu); font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+  background: var(--s2); border: 1px solid var(--bd);
+  border-radius: 10px; padding: 12px 18px;
+  font-family: var(--mono); font-size: 13px;
+  display: flex; align-items: center; gap: 10px;
+  transform: translateY(80px); opacity: 0;
+  transition: all .3s ease; pointer-events: none;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.ok { border-color: var(--ac); }
+.toast.fail { border-color: var(--red); }
+.toast-dot { width: 8px; height: 8px; border-radius: 50%; }
+.toast.ok .toast-dot { background: var(--ac); }
+.toast.fail .toast-dot { background: var(--red); }
+</style>
+</head>
+<body>
+
+<!-- ══ SETUP SCREEN ══════════════════════════════════════════════════════════ -->
+<div id="setup">
+  <div class="setup-box">
+    <div class="logo">⚡ Ultra Bot <span>v7.0</span></div>
+    <div class="setup-title">// minecraft bot dashboard</div>
+
+    <div class="field">
+      <label>Railway Bot URL</label>
+      <input id="apiUrl" type="url" placeholder="https://your-bot.railway.app" value="">
+    </div>
+    <div class="field">
+      <label>API Secret Key</label>
+      <input id="apiKey" type="password" placeholder="ultra-secret-key-change-this" value="">
+    </div>
+
+    <div style="margin: 20px 0 12px; border-top: 1px solid var(--bd); padding-top: 20px;">
+      <div style="font-size: 10px; text-transform: uppercase; letter-spacing:.1em; color:var(--mu); font-family:var(--mono); margin-bottom: 12px;">Minecraft Server</div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Server IP</label>
+        <input id="mcHost" type="text" placeholder="mc.example.com" value="">
+      </div>
+      <div class="field">
+        <label>Port</label>
+        <input id="mcPort" type="number" placeholder="25565" value="25565">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Bot Username</label>
+        <input id="mcUser" type="text" placeholder="UltraBot" value="">
+      </div>
+      <div class="field">
+        <label>MC Version</label>
+        <input id="mcVer" type="text" placeholder="1.20.1 (optional)" value="">
+      </div>
+    </div>
+    <div class="field">
+      <label>Owners (vergul bilan)</label>
+      <input id="owners" type="text" placeholder="FingoxenPro, OtherOwner" value="">
+    </div>
+
+    <button class="connect-btn" id="connectBtn" onclick="doConnect()">⚡ Ulash</button>
+    <div class="err" id="errMsg"></div>
+  </div>
+</div>
+
+<!-- ══ DASHBOARD ═════════════════════════════════════════════════════════════ -->
+<div id="dash">
+  <nav class="nav">
+    <div class="nav-logo">⚡ ULTRA BOT</div>
+    <div class="nav-info">
+      <div class="status-dot" id="dot"></div>
+      <div class="status-txt" id="statusTxt">Offline</div>
+      <button class="nav-disc-btn" onclick="doDisconnect()">✕ Uzish</button>
+    </div>
+  </nav>
+
+  <div class="main">
+    <!-- STAT CARDS -->
+    <div class="stats-row">
+      <div class="scard" data-icon="❤️">
+        <div class="sc-label">Health</div>
+        <div class="sc-val" id="hp">20</div>
+        <div class="sc-bar"><div class="sc-fill fill-hp" id="hpBar" style="width:100%"></div></div>
+        <div class="mode-badge mode-idle" id="modeBadge" style="margin-top:12px">idle</div>
+      </div>
+      <div class="scard" data-icon="🍔">
+        <div class="sc-label">Food</div>
+        <div class="sc-val" id="food">20</div>
+        <div class="sc-bar"><div class="sc-fill fill-food" id="foodBar" style="width:100%"></div></div>
+      </div>
+      <div class="scard" data-icon="⭐">
+        <div class="sc-label">Level</div>
+        <div class="sc-val" id="lvl">0</div>
+        <div class="sc-bar"><div class="sc-fill fill-xp" id="xpBar" style="width:0%"></div></div>
+      </div>
+      <div class="scard" data-icon="📍">
+        <div class="sc-label">Pozitsiya</div>
+        <div class="pos-display" id="pos">—</div>
+        <div class="pos-dim" id="dim">overworld</div>
+      </div>
+    </div>
+
+    <!-- CONTROLS + CHAT -->
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-title">
+          <span>🎮 Boshqaruv</span>
+        </div>
+        <div class="ctrl-grid">
+          <button class="ctrl-btn" onclick="cmd('afk')">😴 AFK</button>
+          <button class="ctrl-btn yellow" onclick="cmd('mine')">⛏ Mine</button>
+          <button class="ctrl-btn" onclick="cmd('eat')">🍞 Ye</button>
+          <button class="ctrl-btn" onclick="cmd('armor')">🛡 Armor</button>
+          <button class="ctrl-btn red" onclick="cmd('stop')">⏹ Stop</button>
+        </div>
+        <div class="pvp-row">
+          <input class="pvp-input" id="pvpTarget" placeholder="O'yinchi ismi...">
+          <button class="pvp-btn" onclick="startPvP()">⚔️ PvP</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>💬 Chat</span></div>
+        <div class="chat-area" id="chatArea"></div>
+        <div class="chat-input-row">
+          <input class="chat-input" id="chatInput" placeholder="Xabar yoz..." onkeydown="if(e.key==='Enter')sendChat()">
+          <button class="send-btn" onclick="sendChat()">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PVP + PLAYERS + INV -->
+    <div class="three-col">
+      <div class="panel">
+        <div class="panel-title"><span>⚔️ PvP Stats</span></div>
+        <div class="pvp-stats">
+          <div class="pvp-stat">
+            <div class="pvp-stat-val" id="kills" style="color:var(--ac)">0</div>
+            <div class="pvp-stat-lbl">Kills</div>
+          </div>
+          <div class="pvp-stat">
+            <div class="pvp-stat-val" id="deaths" style="color:var(--red)">0</div>
+            <div class="pvp-stat-lbl">Deaths</div>
+          </div>
+          <div class="pvp-stat">
+            <div class="pvp-stat-val" id="crits" style="color:var(--yellow)">0</div>
+            <div class="pvp-stat-lbl">Crits</div>
+          </div>
+        </div>
+        <div style="margin-top:14px; font-family:var(--mono); font-size:12px; color:var(--mu)">
+          ⛏ Qazilgan: <span id="mineCount" style="color:var(--yellow)">0</span> blok
+        </div>
+        <div id="pvpTargetInfo" style="margin-top:6px; font-family:var(--mono); font-size:12px; color:var(--red);"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>👥 O'yinchilar</span></div>
+        <div class="player-tags" id="players">
+          <span style="color:var(--mu); font-size:12px; font-family:var(--mono)">Hech kim</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>🎒 Inventar</span></div>
+        <div class="inv-grid" id="inventory">
+          <span style="color:var(--mu); font-size:12px; font-family:var(--mono)">Bo'sh</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGS -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>📋 Loglar</span>
+        <button onclick="document.getElementById('logArea').innerHTML=''" style="background:none;border:none;color:var(--mu);cursor:pointer;font-size:11px;font-family:var(--mono)">tozala</button>
+      </div>
+      <div class="log-area" id="logArea"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-dot"></div>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let API_URL = ''
+let API_KEY = ''
+let polling = null
+let savedLogs = []
+let savedChat = []
+
+// ── SETUP ─────────────────────────────────────────────────────────────────────
+// LocalStorage dan oldingi sozlamalarni yuklash
+window.onload = () => {
+  const saved = localStorage.getItem('ub_config')
+  if (saved) {
+    try {
+      const c = JSON.parse(saved)
+      document.getElementById('apiUrl').value  = c.apiUrl  || ''
+      document.getElementById('apiKey').value  = c.apiKey  || ''
+      document.getElementById('mcHost').value  = c.mcHost  || ''
+      document.getElementById('mcPort').value  = c.mcPort  || '25565'
+      document.getElementById('mcUser').value  = c.mcUser  || ''
+      document.getElementById('mcVer').value   = c.mcVer   || ''
+      document.getElementById('owners').value  = c.owners  || ''
+    } catch(e) {}
+  }
+}
+
+async function doConnect() {
+  const btn = document.getElementById('connectBtn')
+  const err = document.getElementById('errMsg')
+  err.textContent = ''
+
+  API_URL = document.getElementById('apiUrl').value.trim().replace(/\/$/, '')
+  API_KEY = document.getElementById('apiKey').value.trim()
+  const host    = document.getElementById('mcHost').value.trim()
+  const port    = document.getElementById('mcPort').value.trim() || '25565'
+  const username= document.getElementById('mcUser').value.trim()
+  const version = document.getElementById('mcVer').value.trim()
+  const owners  = document.getElementById('owners').value.trim().split(',').map(s=>s.trim()).filter(Boolean)
+
+  if (!API_URL) { err.textContent = '❌ Railway URL kiriting'; return }
+  if (!API_KEY) { err.textContent = '❌ API Key kiriting'; return }
+  if (!host)    { err.textContent = '❌ Server IP kiriting'; return }
+  if (!username){ err.textContent = '❌ Bot ismi kiriting'; return }
+
+  btn.disabled = true
+  btn.textContent = 'Ulanmoqda...'
+
+  try {
+    const res = await fetch(`${API_URL}/api/connect`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': API_KEY },
+      body: JSON.stringify({ host, port: parseInt(port), username, version: version || undefined, owners }),
+    })
+    const data = await res.json()
+    if (!res.ok) throw new Error(data.error || 'Xato')
+
+    // Saqlash
+    localStorage.setItem('ub_config', JSON.stringify({ apiUrl: API_URL, apiKey: API_KEY, host, mcHost: host, mcPort: port, mcUser: username, mcVer: version, owners: document.getElementById('owners').value.trim() }))
+
+    // Dashboard ko'rsatish
+    document.getElementById('setup').style.display = 'none'
+    document.getElementById('dash').style.display = 'flex'
+
+    toast('✅ Ulanmoqda...', 'ok')
+    startPolling()
+  } catch(e) {
+    err.textContent = '❌ ' + e.message
+    btn.disabled = false
+    btn.textContent = '⚡ Ulash'
+  }
+}
+
+async function doDisconnect() {
+  if (!confirm('Botni uzasizmi?')) return
+  try {
+    await apiFetch('/api/disconnect', 'POST', {})
+  } catch(e) {}
+  stopPolling()
+  document.getElementById('dash').style.display = 'none'
+  document.getElementById('setup').style.display = 'flex'
+  document.getElementById('connectBtn').disabled = false
+  document.getElementById('connectBtn').textContent = '⚡ Ulash'
+  toast('Bot uzildi', 'fail')
+}
+
+// ── API HELPER ────────────────────────────────────────────────────────────────
+async function apiFetch(path, method = 'GET', body = null) {
+  const opts = {
+    method,
+    headers: { 'x-api-key': API_KEY },
+  }
+  if (body) {
+    opts.headers['Content-Type'] = 'application/json'
+    opts.body = JSON.stringify(body)
+  }
+  const res = await fetch(API_URL + path, opts)
+  return res.json()
+}
+
+// ── POLLING ───────────────────────────────────────────────────────────────────
+function startPolling() {
+  if (polling) clearInterval(polling)
+  polling = setInterval(fetchState, 1500)
+  fetchState()
+}
+
+function stopPolling() {
+  if (polling) { clearInterval(polling); polling = null }
+}
+
+async function fetchState() {
+  try {
+    const data = await apiFetch('/api/state')
+    updateUI(data)
+  } catch(e) {
+    document.getElementById('dot').className = 'status-dot'
+    document.getElementById('statusTxt').textContent = 'Offline'
+  }
+}
+
+// ── UI UPDATE ─────────────────────────────────────────────────────────────────
+function updateUI(s) {
+  // Status
+  const online = s.connected
+  document.getElementById('dot').className = 'status-dot' + (online ? ' on' : '')
+  document.getElementById('statusTxt').textContent = online ? 'Online' : 'Offline'
+
+  // HP, Food, Level
+  const hp = Math.round(s.health || 0)
+  const fd = Math.round(s.food || 0)
+  document.getElementById('hp').textContent = hp
+  document.getElementById('hpBar').style.width = (hp / 20 * 100) + '%'
+  document.getElementById('food').textContent = fd
+  document.getElementById('foodBar').style.width = (fd / 20 * 100) + '%'
+  document.getElementById('lvl').textContent = s.expLevel || 0
+
+  // Mode badge
+  const mb = document.getElementById('modeBadge')
+  const mode = s.mode || 'idle'
+  mb.textContent = mode.toUpperCase()
+  mb.className = 'mode-badge mode-' + mode
+
+  // Pos
+  if (s.pos) document.getElementById('pos').textContent = `X:${s.pos.x} Y:${s.pos.y} Z:${s.pos.z}`
+
+  // PvP stats
+  if (s.pvpStats) {
+    document.getElementById('kills').textContent  = s.pvpStats.kills  || 0
+    document.getElementById('deaths').textContent = s.pvpStats.deaths || 0
+    document.getElementById('crits').textContent  = s.pvpStats.crits  || 0
+  }
+  document.getElementById('mineCount').textContent = s.mineCount || 0
+  document.getElementById('pvpTargetInfo').textContent = s.pvpTarget ? `🎯 Target: ${s.pvpTarget}` : ''
+
+  // Players
+  const pEl = document.getElementById('players')
+  const players = s.players || []
+  pEl.innerHTML = players.length
+    ? players.map(n => `<div class="player-tag"><span class="player-dot"></span>${n}</div>`).join('')
+    : '<span style="color:var(--mu); font-size:12px; font-family:var(--mono)">Hech kim</span>'
+
+  // Inventory
+  const iEl = document.getElementById('inventory')
+  const inv = s.inventory || []
+  iEl.innerHTML = inv.length
+    ? inv.slice(0, 12).map(i => `<div class="inv-item"><div class="inv-count">${i.count}</div><div class="inv-name">${i.name.replace(/_/g,' ')}</div></div>`).join('')
+    : '<span style="color:var(--mu); font-size:12px; font-family:var(--mono)">Bo\'sh</span>'
+
+  // Logs
+  const newLogs = (s.logs || []).filter(l => !savedLogs.find(sl => sl.time === l.time))
+  if (newLogs.length) {
+    savedLogs = s.logs || []
+    const logEl = document.getElementById('logArea')
+    logEl.innerHTML = savedLogs.slice(0, 80).map(l =>
+      `<div class="log-entry"><span class="log-ts">${l.ts}</span><span class="log-lv lv-${l.level}">${l.level}</span><span class="log-msg">${l.msg}</span></div>`
+    ).join('')
+  }
+
+  // Chat
+  const newChats = (s.chatHistory || []).filter(c => !savedChat.find(sc => sc.ts === c.ts && sc.user === c.user && sc.msg === c.msg))
+  if (newChats.length) {
+    savedChat = s.chatHistory || []
+    renderChat()
+  }
+}
+
+function renderChat() {
+  const el = document.getElementById('chatArea')
+  el.innerHTML = [...savedChat].reverse().map(c => {
+    const isBot = c.config && c.user === c.config?.username
+    const cls = (c.user === (document.getElementById('mcUser')?.value || '')) ? 'chat-bot' : 'chat-user'
+    return `<div class="chat-msg"><span class="chat-ts">[${c.ts}]</span> <span class="${cls}">${c.user}</span>: ${c.msg}</div>`
+  }).join('')
+  el.scrollTop = el.scrollHeight
+}
+
+// ── CONTROLS ─────────────────────────────────────────────────────────────────
+async function cmd(command, arg) {
+  try {
+    const data = await apiFetch('/api/cmd', 'POST', { cmd: command, arg })
+    toast(data.message || '✓', 'ok')
+  } catch(e) {
+    toast('Xato: ' + e.message, 'fail')
+  }
+}
+
+async function startPvP() {
+  const target = document.getElementById('pvpTarget').value.trim()
+  if (!target) { toast('O\'yinchi ismini kiriting!', 'fail'); return }
+  await cmd('pvp', target)
+  document.getElementById('pvpTarget').value = ''
+}
+
+async function sendChat() {
+  const input = document.getElementById('chatInput')
+  const msg = input.value.trim()
+  if (!msg) return
+  try {
+    await apiFetch('/api/chat', 'POST', { message: msg })
+    input.value = ''
+  } catch(e) {
+    toast('Xato: ' + e.message, 'fail')
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const ci = document.getElementById('chatInput')
+  if (ci) ci.addEventListener('keydown', e => { if (e.key === 'Enter') sendChat() })
+})
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+let toastTimer = null
+function toast(msg, type = 'ok') {
+  const el = document.getElementById('toast')
+  const msgEl = document.getElementById('toastMsg')
+  msgEl.textContent = msg
+  el.className = `toast show ${type}`
+  if (toastTimer) clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => { el.classList.remove('show') }, 3000)
+}
+</script>
+</body>
+</html>
